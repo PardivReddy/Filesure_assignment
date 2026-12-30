@@ -1,5 +1,8 @@
 # Company Search
 
+**Live App:** https://filesurelive.vercel.app  
+**Repository:** https://github.com/PardivReddy/Filesure_assignment
+
 A client-side company search page for CAs, lawyers, and business owners to search 600 Indian companies from `companies.csv` by current name, former (`old_name`), or company number (CIN), filter by State and Status, and compare similar companies by incorporation date and CIN.
 
 Built with React + Vite (no backend; ready for Vercel).
