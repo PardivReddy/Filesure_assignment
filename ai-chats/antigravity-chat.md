@@ -1072,3 +1072,23 @@ Open [d:\FileSure_assignment\ai-chats\antigravity-chat.md](file:///d:/FileSure_a
 3. Open your GitHub repo (`https://github.com/PardivReddy/Filsure_assignment`) in the browser and click into `ai-chats/antigravity-chat.md` to confirm it renders cleanly as Markdown.
 
 ---
+
+## User (2026-12-30T20:22:24Z)
+
+I renamed two things. The correct links are:
+-website: https://filesurelive.vercel.app
+- repository: https://github.com/PardivReddy/Filesure_assignment
+The old ones were filsurelive.vercel.app and Filsure_assignment.
+Search the project, ignoring case, for "filsure" and "filesure.vercel.app" (that one is not my site). Show me every
+match, then replace the old or wrong links with the correct ones. Do NOT edit anything in ai-chats/, node_modules/, dist/ or .git/.
+If the README has no live link, add it near the top.
+Run git remote -v and point origin to the new repo URL if needed.
+Commit and push, then check that both new links open.
+
+---
+
+## Assistant (2026-12-30T20:23:40Z)
+
+Updated the `origin` remote, added the live app and repository links to `README.md`, and pushed. Verifying that both new links open cleanly in the browser now.
+
+---
