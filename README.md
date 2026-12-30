@@ -6,6 +6,12 @@ Built with React + Vite (no backend; ready for Vercel).
 
 ---
 
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+---
+
 ## How to Run
 
 ### Prerequisites
