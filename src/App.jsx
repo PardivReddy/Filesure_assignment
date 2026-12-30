@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { companies } from './data/companies';
+import { companies, loadError } from './data/companies';
 import { searchCompanies } from './search/searchCompanies';
 
 const PAGE_SIZE = 20;
@@ -114,6 +114,15 @@ export default function App() {
   const visibleResults = searchOutput.results.slice(0, visibleCount);
   const remainingCount = Math.max(0, totalResults - visibleResults.length);
   const hasActiveFilters = Boolean(query.trim() || stateFilter || statusFilter);
+  const hasDropdownFilters = Boolean(stateFilter || statusFilter);
+  const hasAlphanumeric = /[a-zA-Z0-9]/.test(query);
+
+  const unfilteredMatchCount = useMemo(() => {
+    if (totalResults > 0 || !hasDropdownFilters || !query.trim() || searchOutput.tooBroad) {
+      return 0;
+    }
+    return searchCompanies(companies, query, {}).results.length;
+  }, [totalResults, hasDropdownFilters, query, searchOutput.tooBroad]);
 
   function handleQueryChange(nextQuery) {
     setQuery(nextQuery);
@@ -127,6 +136,12 @@ export default function App() {
 
   function handleStatusChange(nextStatus) {
     setStatusFilter(nextStatus);
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  function handleClearFilters() {
+    setStateFilter('');
+    setStatusFilter('');
     setVisibleCount(PAGE_SIZE);
   }
 
@@ -252,9 +267,11 @@ export default function App() {
           </div>
         </section>
 
-        <div className="results-bar" aria-live="polite">
+        <div className="results-bar" aria-live="polite" aria-atomic="true">
           <div className="results-count">
-            {searchOutput.tooBroad ? (
+            {loadError ? (
+              <span>Unable to load company data</span>
+            ) : searchOutput.tooBroad ? (
               <span>
                 <strong>0</strong> results shown
               </span>
@@ -267,18 +284,50 @@ export default function App() {
           </div>
         </div>
 
-        {searchOutput.tooBroad ? (
+        {loadError ? (
+          <div className="notice-box" role="alert">
+            <p className="notice-title">Failed to load companies.csv</p>
+            <p className="notice-text">{loadError}</p>
+          </div>
+        ) : searchOutput.tooBroad ? (
           <div className="notice-box is-broad" role="status">
-            <p className="notice-title">Search term is too broad</p>
+            {hasAlphanumeric ? (
+              <>
+                <p className="notice-title">Search term is too broad</p>
+                <p className="notice-text">
+                  Enter a specific company name or company number (CIN). Terms like &ldquo;Pvt Ltd&rdquo; alone are too broad.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="notice-title">Enter letters or digits to search</p>
+                <p className="notice-text">
+                  Symbols or emoji alone cannot match a company name or company number (CIN).
+                </p>
+              </>
+            )}
+          </div>
+        ) : totalResults === 0 && unfilteredMatchCount > 0 ? (
+          <div className="notice-box is-broad" role="status">
+            <p className="notice-title">No matches with the selected filters</p>
             <p className="notice-text">
-              Enter a specific company name or company number (CIN). Terms like &ldquo;Pvt Ltd&rdquo; alone are too broad.
+              {unfilteredMatchCount} {unfilteredMatchCount === 1 ? 'company matches' : 'companies match'} your search outside the active state/status filters.
             </p>
+            <div className="notice-action">
+              <button type="button" className="reset-btn" onClick={handleClearFilters}>
+                Clear filters
+              </button>
+            </div>
           </div>
         ) : totalResults === 0 ? (
           <div className="notice-box" role="status">
             <p className="notice-title">No matching companies found</p>
             <p className="notice-text">
-              Try checking the spelling, removing a filter, or searching by former name or CIN.
+              {query.trim().length === 1
+                ? 'Single-character searches only match exact words. Type at least 3 letters, or 6+ characters with a digit for a CIN.'
+                : query.trim().length > 150
+                  ? 'That search is very long. Try fewer words, or paste just the company name or 21-character CIN.'
+                  : 'Try fewer words, check the spelling, or search by the old name or company number (CIN).'}
             </p>
             {hasActiveFilters && (
               <div className="notice-action">

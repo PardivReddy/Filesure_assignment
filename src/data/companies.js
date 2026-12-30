@@ -1,5 +1,7 @@
 import companiesCsvRaw from '../../companies.csv?raw';
 
+const REQUIRED_HEADERS = ['company_number', 'name'];
+
 /**
  * Parse an RFC 4180 CSV string into an array of row objects using the first row as headers.
  * Preserves all values as-is without trimming or altering any field.
@@ -51,16 +53,36 @@ export function parseCsv(text) {
     rows.push(row);
   }
 
-  if (rows.length === 0) return [];
+  if (rows.length === 0) return { headers: [], records: [] };
 
   const headers = rows[0];
-  return rows.slice(1).map((fields) => {
+  const records = rows.slice(1).map((fields) => {
     const record = {};
     for (let i = 0; i < headers.length; i++) {
       record[headers[i]] = fields[i] ?? '';
     }
     return record;
   });
+
+  return { headers, records };
 }
 
-export const companies = parseCsv(companiesCsvRaw);
+function loadCompanies() {
+  try {
+    if (typeof companiesCsvRaw !== 'string' || companiesCsvRaw.trim().length === 0) {
+      return { companies: [], loadError: 'The company dataset (companies.csv) is empty or missing.' };
+    }
+    const { headers, records } = parseCsv(companiesCsvRaw);
+    const hasRequired = REQUIRED_HEADERS.every((h) => headers.includes(h));
+    if (!hasRequired || records.length === 0) {
+      return { companies: [], loadError: 'The company dataset could not be parsed.' };
+    }
+    return { companies: records, loadError: null };
+  } catch {
+    return { companies: [], loadError: 'Failed to load company data from companies.csv.' };
+  }
+}
+
+const loaded = loadCompanies();
+export const companies = loaded.companies;
+export const loadError = loaded.loadError;
