@@ -40,6 +40,7 @@ export function damerauLevenshtein(a, b) {
 export function normalizeText(text) {
   const full = String(text || '')
     .toLowerCase()
+    .replace(/([a-z0-9])['’]s\b/g, '$1')
     .replace(/\(\s*india\s*\)/g, ' india ')
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -48,6 +49,7 @@ export function normalizeText(text) {
   const fullTokens = full ? full.split(' ') : [];
   const coreTokens = fullTokens.filter((t) => !STOP_TOKENS.has(t));
   const nonLegalTokenCount = fullTokens.filter((t) => !LEGAL_TOKENS.has(t)).length;
+  const hasIndia = fullTokens.includes('india');
 
   return {
     full,
@@ -55,6 +57,7 @@ export function normalizeText(text) {
     coreTokens,
     coreJoined: coreTokens.join(''),
     nonLegalTokenCount,
+    hasIndia,
   };
 }
 
@@ -179,6 +182,7 @@ function matchNameField(qNorm, rawTarget, fieldLabel) {
   return {
     subrank,
     edits: seqMatch.edits,
+    indiaMismatch: qNorm.hasIndia && !tNorm.hasIndia ? 1 : 0,
     extraWords: tNorm.nonLegalTokenCount,
     matchReason,
   };
@@ -190,7 +194,7 @@ function matchCinField(cinQuery, rawCin) {
   if (!targetCin) return null;
 
   if (targetCin === cinQuery) {
-    return { subrank: 0, edits: 0, extraWords: 0, matchReason: 'Company number (exact)' };
+    return { subrank: 0, edits: 0, indiaMismatch: 0, extraWords: 0, matchReason: 'Company number (exact)' };
   }
 
   // Partial or fuzzy CIN matching requires at least 1 digit and length >= 6
@@ -200,7 +204,7 @@ function matchCinField(cinQuery, rawCin) {
   }
 
   if (targetCin.includes(cinQuery)) {
-    return { subrank: 1, edits: 0, extraWords: 0, matchReason: 'Company number (partial)' };
+    return { subrank: 1, edits: 0, indiaMismatch: 0, extraWords: 0, matchReason: 'Company number (partial)' };
   }
 
   // Fuzzy CIN matching (e.g. swapped adjacent digits) for CIN-like queries
@@ -210,6 +214,7 @@ function matchCinField(cinQuery, rawCin) {
       return {
         subrank: 2,
         edits: d,
+        indiaMismatch: 0,
         extraWords: 0,
         matchReason: `Company number (${d} ${d === 1 ? 'typo/swap' : 'typos/swaps'})`,
       };
@@ -293,6 +298,7 @@ export function searchCompanies(companies, query = '', filters = {}) {
     if (a.tier !== b.tier) return a.tier - b.tier;
     if (a.subrank !== b.subrank) return a.subrank - b.subrank;
     if (a.edits !== b.edits) return a.edits - b.edits;
+    if (a.indiaMismatch !== b.indiaMismatch) return a.indiaMismatch - b.indiaMismatch;
     if (a.extraWords !== b.extraWords) return a.extraWords - b.extraWords;
     const aActive = a.company.status === 'Active' ? 0 : 1;
     const bActive = b.company.status === 'Active' ? 0 : 1;

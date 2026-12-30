@@ -71,6 +71,9 @@ const TEST_CASES = [
   { label: '8. "xyzzy"', query: 'xyzzy' },
   { label: '9. "ptc" (no company number matches)', query: 'ptc' },
   { label: '10. "" (empty query with state=Telangana, status=Active)', query: '', filters: { state: 'Telangana', status: 'Active' } },
+  { label: '11. "Udayan Textiles India" (India names rank first)', query: 'Udayan Textiles India' },
+  { label: '12. "Quillon\'s Agro" (straight apostrophe possessive)', query: "Quillon's Agro" },
+  { label: '13. "Quillon’s Agro" (curly apostrophe possessive)', query: 'Quillon’s Agro' },
 ];
 
 for (const tc of TEST_CASES) {

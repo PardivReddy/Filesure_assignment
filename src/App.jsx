@@ -327,7 +327,7 @@ export default function App() {
                 ? 'Single-character searches only match exact words. Type at least 3 letters, or 6+ characters with a digit for a CIN.'
                 : query.trim().length > 150
                   ? 'That search is very long. Try fewer words, or paste just the company name or 21-character CIN.'
-                  : 'Try fewer words, check the spelling, or search by the old name or company number (CIN).'}
+                  : 'Try fewer words, check the spelling, search by the old name or company number (CIN), or use the State and Status filters.'}
             </p>
             {hasActiveFilters && (
               <div className="notice-action">
